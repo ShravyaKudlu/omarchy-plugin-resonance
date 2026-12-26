@@ -39,6 +39,9 @@ Item {
   property var favoriteStations: []
   property var recentStations: []
   property string musicPlayerPref: "auto"
+  property bool prevAppPlaying: false
+  property bool prevRadioPlaying: false
+  property bool exclusionKnown: false
 
   readonly property string settingsPath: {
     var home = Quickshell.env("HOME")
@@ -266,7 +269,17 @@ Item {
           root.radioStation = String(t.station || t.title || "")
         }
       } catch (e) {}
+      root.checkExclusion()
     }, "", 8000)
+  }
+  // Always-on exclusion watch (panel is keepLoaded): catching a
+  // YouTube start while radio plays, even with the panel closed.
+  Timer {
+    id: exclusionTimer
+    interval: 10000
+    repeat: true
+    running: true
+    onTriggered: if (!root.playBusy && !root.searchBusy) root.refreshState()
   }
   Timer {
     id: pollTimer
@@ -301,6 +314,7 @@ Item {
     root.playBusy = true
     root.note = "Loading " + station.label + "…"
     ensureDaemon(function() {
+      root.pausePlayingApps()
       cliampCall("queue.add", { tracks: [{ title: station.label, path: station.path, stream: true }], play: true }, function(res) {
         root.playBusy = false
         if (res !== null) { root.note = ""; root.refreshState(); root.loadHistory() }
@@ -309,9 +323,38 @@ Item {
     })
   }
   function toggleTransport() {
-    if (root.radioState === "playing" || root.radioState === "paused")
+    if (root.radioState === "playing" || root.radioState === "paused") {
+      if (root.radioState === "paused") root.pausePlayingApps()
       cliampCall("player.toggle", {}, function() { root.refreshState() })
-    else root.toggleSelected()
+    } else root.toggleSelected()
+  }
+  // Mutual exclusion: radio and MPRIS apps never play together.
+  // Starting one side pauses the other (rising edges only, loop-free).
+  function pausePlayingApps() {
+    var pool = root.livePlayers
+    for (var i = 0; i < pool.length; i++) {
+      try { if (pool[i].isPlaying) pool[i].pause() } catch (e) {}
+    }
+  }
+  function anyAppPlaying() {
+    var pool = root.livePlayers
+    for (var i = 0; i < pool.length; i++) if (pool[i].isPlaying) return true
+    return false
+  }
+  function checkExclusion() {
+    var appNow = root.anyAppPlaying()
+    var radioNow = root.radioState === "playing"
+    if (root.exclusionKnown) {
+      if (appNow && !root.prevAppPlaying && radioNow) {
+        cliampCall("player.pause", {}, function() { root.refreshState() })
+      } else if (radioNow && !root.prevRadioPlaying && appNow) {
+        root.pausePlayingApps()
+      }
+    } else {
+      root.exclusionKnown = true
+    }
+    root.prevAppPlaying = appNow
+    root.prevRadioPlaying = radioNow
   }
   function stopRadio() { cliampCall("player.stop", {}, function() { root.refreshState() }) }
   function runSearch() {
@@ -409,8 +452,16 @@ Item {
   function toggleSelected() {
     var p = root.selectedPlayer
     if (!p) return
-    try { if (p.canTogglePlaying) { p.togglePlaying(); return } } catch (e) {}
-    try { p.isPlaying ? p.pause() : p.play() } catch (e) {}
+    var doToggle = function() {
+      try { if (p.canTogglePlaying) { p.togglePlaying(); return } } catch (e) {}
+      try { p.isPlaying ? p.pause() : p.play() } catch (e) {}
+    }
+    // Starting the app pauses radio first (only when it will play).
+    if (!p.isPlaying && root.radioState === "playing") {
+      cliampCall("player.pause", {}, function() { doToggle(); root.refreshState() })
+    } else {
+      doToggle()
+    }
   }
   function stopSelected() {
     var p = root.selectedPlayer
