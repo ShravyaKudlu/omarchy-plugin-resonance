@@ -2,19 +2,15 @@
   "schemaVersion": 1,
   "id": "mystaryo.media",
   "name": "Resonance",
-  "version": "1.2.3",
+  "version": "2.1.0",
   "author": "mystaryo",
-  "description": "Live cava spectrum with 18 selectable visual styles in the bar. Click for Now Playing (any MPRIS player, cover art, transport), a cliamp radio tab, and settings.",
+  "description": "Standalone Resonance panel (SUPER+CTRL+M): large cava spectrum with halo ring, cliamp radio transport and station chips. Formerly a bar widget.",
   "kinds": [
-    "bar-widget"
+    "overlay"
   ],
+  "keepLoaded": true,
   "entryPoints": {
-    "barWidget": "MediaWidget.qml"
+    "overlay": "ResonancePanel.qml"
   },
-  "barWidget": {
-    "displayName": "Resonance",
-    "description": "Live audio spectrum with selectable styles, player controls, and cliamp radio.",
-    "category": "Audio",
-    "allowMultiple": false
-  }
+  "license": "MIT"
 }
