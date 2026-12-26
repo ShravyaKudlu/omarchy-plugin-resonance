@@ -56,3 +56,12 @@ omarchy plugin update mystaryo.media
 (equivalently `git pull` inside `~/.config/omarchy/plugins/mystaryo.media`).
 The panel hot-reloads on file changes; run
 `omarchy-shell shell reloadPlugins` or restart the shell if it doesn't.
+
+## Removal
+
+```bash
+omarchy plugin remove mystaryo.media
+```
+
+Optionally delete the shortcut line from `~/.config/hypr/bindings.lua`
+and the settings file `~/.config/omarchy/mystaryo.media.json`.
