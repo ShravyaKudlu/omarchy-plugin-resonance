@@ -44,6 +44,10 @@ visual style, `Esc` close.
 omarchy plugin add <this-repo-url> --enable
 ```
 
+Installing this plugin does not remove, uninstall, or unpin cliamp (or
+any other dock app). It only adds the panel; dock pinning is your own
+`shell.json` dock configuration, whatever you choose it to be.
+
 Then bind the shortcut in `~/.config/hypr/bindings.lua`:
 
 ```lua
