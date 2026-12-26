@@ -592,7 +592,7 @@ Item {
       MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.toggleFavorite({ label: parent.parent.parent.label, path: parent.parent.parent.stationPath })
+        onClicked: root.toggleFavorite({ label: parent.parent.label, path: parent.parent.stationPath })
       }
     }
     MouseArea {
