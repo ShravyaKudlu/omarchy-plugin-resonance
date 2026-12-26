@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "mystaryo.media",
   "name": "Resonance",
-  "version": "2.1.3",
+  "version": "2.2.0",
   "author": "mystaryo",
-  "description": "Standalone Resonance panel (SUPER+CTRL+M): large cava spectrum with halo ring, cliamp radio transport and station chips. Formerly a bar widget.",
+  "description": "Standalone Resonance panel (SUPER+CTRL+M): large cava spectrum with 23 styles, cliamp radio with search/favorites/history, and MPRIS now playing. Radio and apps never play at the same time.",
   "kinds": [
     "overlay"
   ],
