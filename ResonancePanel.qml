@@ -279,7 +279,7 @@ Item {
     interval: 10000
     repeat: true
     running: true
-    onTriggered: if (!root.playBusy && !root.searchBusy) root.refreshState()
+    onTriggered: if (!root.opened && !root.playBusy && !root.searchBusy) root.refreshState()
   }
   Timer {
     id: pollTimer
