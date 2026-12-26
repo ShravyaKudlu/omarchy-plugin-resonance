@@ -33,10 +33,8 @@ any other app — it only adds the panel. Dock pinning stays your own
 
 ## Install
 
-Fork this repo first if you want your own copy, then:
-
 ```bash
-omarchy plugin add https://github.com/<you>/omarchy-plugin-resonance.git --enable
+omarchy plugin add https://github.com/ShravyaKudlu/omarchy-plugin-resonance.git --enable
 ```
 
 Bind the shortcut in `~/.config/hypr/bindings.lua`:
